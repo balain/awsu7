@@ -7,7 +7,7 @@ It runs as a web app (installable as a PWA, with offline reading) served by a si
 ## Features
 
 - **Reference lookup.** Flexible parsing of book names, abbreviations, ranges, verse lists, cross-chapter ranges and shorthand (`:18–21`, `v20`, `ch 4`) relative to the last reference.
-- **Several English translations.** NASB 1995, KJV, ASV and LEB, shown side by side, with optional highlighting of the differences. Tag a reference with `@KJV` to choose translations for one passage.
+- **Several English translations.** NASB 1995, KJV, ASV and LEB, each on its own line under the verse, with optional highlighting of the differences. Tag a reference with `@KJV` to choose translations for one passage.
 - **Original languages.** Hebrew and LXX lines for the Old Testament, Greek for the New, plus an interlinear view.
 - **Word details.** Select an original-language word for its lemma, Strong's number, morphology, definitions and occurrences across the Bible.
 - **Text search.** Whole-word and phrase search in the primary translation, filterable by book.
@@ -55,7 +55,7 @@ Nothing may write the Bible database while the server runs. To replace it, stop 
 ## Operations
 
 - **Health check.** Request `/` and `/api/chapters/1/1`.
-- **Back up Session Notes** while the server runs: `node scripts/backup-session-notes.js backups/notes.sqlite`. It refuses to overwrite an existing file.
+- **Back up Session Notes** while the server runs: `mkdir -p backups && node scripts/backup-session-notes.js backups/notes.sqlite`. It refuses to overwrite an existing file.
 - **NAS95 interlinear alignments.** `scripts/build-nas95-alignments.js` checks fingerprints and imports reviewed groups. `scripts/project-nas95-candidates.py` drafts candidates for review. See the [interlinear specification](docs/interlinear-spec.md).
 
 The full runbook, including deployment on a small VPS, is in [Running and operating the app](docs/app-spec.md#running-and-operating-the-app).
@@ -104,7 +104,7 @@ The MIT License does not cover the Bible texts or other data that the app serves
 
 - New American Standard Bible® (NASB), Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. Used by permission.
 - Lexham English Bible, Copyright 2012 Logos Bible Software.
-- King James Version and American Standard Version (1901) are in the public domain.
+- American Standard Version (1901) is in the public domain. The King James Version is in the public domain outside the United Kingdom; in the UK, Crown rights apply.
 - Cross-references are from [OpenBible.info](https://www.openbible.info/labs/cross-references/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Credits for each translation are in [`translations.json`](translations.json), and the app shows dictionary and data credits under **Settings → Credits**. If you provision your own database, make sure you have the rights to the texts you load.
