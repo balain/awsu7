@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en" data-verse-counts-url="/api/verse-counts" data-nas95-alignment="" data-translations="[]" data-dataset="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Look up Bible passages in English and their original languages.">
+  <title>Scripture Reader</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161d19" media="(prefers-color-scheme: dark)">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <h1 class="sr-only">Scripture Reader</h1>
+
+  <div class="lookup-bar">
+    <div class="shell lookup-shell">
+      <div class="lookup">
+        <div class="lookup-expanded">
+          <form id="lookup" class="lookup-main">
+            <div class="lookup-primary">
+              <div class="lookup-combo">
+                <label id="entry-label" for="references" class="sr-only">Bible references</label>
+                <select id="entry-mode" class="mode-select" aria-label="Entry mode">
+                  <option value="reference">Ref</option>
+                  <option value="search">Text</option>
+                  <option value="cross">Cross</option>
+                </select>
+                <div class="references-wrap">
+                  <textarea id="references" rows="1" maxlength="2000" spellcheck="false" enterkeyhint="go" placeholder="John 3; Gen 1:1–3" required aria-autocomplete="list" aria-controls="past-searches"></textarea>
+                  <button type="button" id="clear-references" class="clear-references" aria-label="Clear references" title="Clear references" hidden>×</button>
+                </div>
+              </div>
+              <ul id="past-searches" class="past-searches" role="listbox" aria-label="Past entries. Shift+Delete removes the highlighted entry." hidden></ul>
+              <div class="lookup-buttons">
+                <button type="button" id="open-picker" class="icon-button" aria-expanded="false" aria-controls="passage-picker" aria-label="Pick passage" title="Pick passage">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                  </svg>
+                </button>
+                <select id="search-book" aria-label="Search book" hidden><option value="">All books</option></select>
+                <button type="button" id="toggle-search-help" class="icon-button" aria-expanded="false" aria-controls="search-help-popover" aria-label="Search syntax help" title="Search syntax help" hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                </button>
+                <button class="primary" type="submit">Go</button>
+              </div>
+            </div>
+
+            <span class="lookup-divider" aria-hidden="true"></span>
+
+            <div class="lookup-controls">
+              <div class="view-actions">
+                <div id="view-modes" class="segmented-control" role="group" aria-label="Text display mode">
+                  <button type="button" data-view-mode="en" aria-pressed="false" aria-controls="results" title="English only"><span class="lbl-wide">English</span><span class="lbl-compact">EN</span></button>
+                  <button type="button" data-view-mode="orig" aria-pressed="true" aria-controls="results" title="English and original languages">Orig</button>
+                  <button type="button" data-view-mode="int" aria-pressed="false" aria-controls="results" title="Interlinear"><span class="lbl-wide">Interlinear</span><span class="lbl-compact">Int</span></button>
+                </div>
+                <select id="interlinear-english" aria-label="Interlinear English line" hidden>
+                  <option value="gloss">Gloss</option>
+                  <option value="nas95">NAS95</option>
+                </select>
+                <button type="button" id="open-translations" class="translation-toggle" popovertarget="translation-popover" aria-label="English translations">NASB</button>
+                <div id="translation-popover" class="translation-popover" popover aria-label="English translations">
+                  <p class="translation-popover-title">English translations</p>
+                  <ul class="translation-list" data-translation-list="popover"></ul>
+                  <p class="muted">The first checked translation is primary. Change the order in Settings.</p>
+                </div>
+              </div>
+
+              <div class="popup-actions">
+                <button type="button" id="open-session-notes" class="notes-toolbar-toggle" aria-expanded="false" aria-controls="session-notes" aria-label="Session Notes">
+                  Notes<span id="notes-active-indicator" hidden aria-hidden="true"></span>
+                </button>
+                <button type="button" id="open-history" class="icon-button subtle" aria-haspopup="dialog" aria-label="History" title="History">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <polyline points="12 7 12 12 15.5 14"/>
+                  </svg>
+                </button>
+                <button type="button" id="open-settings" class="icon-button subtle" aria-haspopup="dialog" aria-label="Settings" title="Settings">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div id="search-help-popover" class="search-help-popover" hidden>
+            <p id="search-help" class="muted">Use double quotes for a phrase.</p>
+            <button type="button" id="close-search-help" class="clear-references inline-close" aria-label="Close help" title="Close help">×</button>
+          </div>
+        </div>
+
+        <div id="lookup-mini" class="lookup-mini" hidden>
+          <button type="button" id="mini-expand" class="mini-expand" aria-label="Expand lookup bar">
+            <span id="mini-mode-badge" class="mini-mode-badge">Ref</span>
+            <span id="mini-query" class="mini-query">Look up a reference</span>
+            <span class="mini-chevron" aria-hidden="true">▾</span>
+          </button>
+          <button type="button" id="open-session-notes-mini" class="notes-toolbar-toggle" aria-expanded="false" aria-controls="session-notes" aria-label="Session Notes">Notes</button>
+          <div class="mini-view-indicator segmented-control" role="group" aria-label="Text display mode">
+            <button type="button" data-view-mode="en" aria-pressed="false" aria-controls="results" title="English only">EN</button>
+            <button type="button" data-view-mode="orig" aria-pressed="true" aria-controls="results" title="English and original languages">Orig</button>
+            <button type="button" data-view-mode="int" aria-pressed="false" aria-controls="results" title="Interlinear">Int</button>
+          </div>
+        </div>
+
+        <div class="search-tools">
+          <button type="button" id="back-to-search" hidden>← Back to results</button>
+          <button type="button" id="back-to-cross-references" hidden>← Back to cross-references</button>
+        </div>
+        <div id="notes-active-strip" class="notes-active-strip" hidden>
+          <span id="notes-active-label"></span>
+          <button type="button" id="notes-end-session">End capture</button>
+        </div>
+      </div>
+
+      <section id="passage-picker" class="passage-picker" data-step="book" aria-label="Passage picker" hidden>
+        <div class="picker-toolbar">
+          <div class="picker-preview-wrap">
+            <output id="picker-preview" class="picker-preview">Choose a book, chapter, and verse</output>
+            <span id="picker-hint" class="muted picker-hint">Press a book &amp; drag to a chapter</span>
+          </div>
+          <div class="picker-actions">
+            <button type="button" id="picker-range-mode" aria-pressed="false" hidden>Range</button>
+            <button type="button" id="picker-whole-chapter" hidden>Whole chapter</button>
+            <button type="button" id="picker-commit" class="primary" hidden>Prepend</button>
+            <button type="button" id="picker-close">Close</button>
+          </div>
+        </div>
+        <div class="picker-steps" role="tablist" aria-label="Passage steps">
+          <button type="button" class="picker-step" data-picker-step="book" role="tab" aria-selected="true">Book</button>
+          <button type="button" class="picker-step" data-picker-step="chapter" role="tab" aria-selected="false" disabled>Chapter</button>
+          <button type="button" class="picker-step" data-picker-step="verse" role="tab" aria-selected="false" disabled>Verses</button>
+        </div>
+        <div class="picker-columns">
+          <div class="picker-col picker-books" data-col="book">
+            <div id="picker-books-grid" class="picker-books-body"></div>
+          </div>
+          <div class="picker-col picker-chapters" data-col="chapter" aria-hidden="true">
+            <div id="picker-chapters-grid" class="picker-number-grid"></div>
+          </div>
+          <div class="picker-col picker-verses" data-col="verse" aria-hidden="true">
+            <div id="picker-verses-grid" class="picker-number-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <main class="shell">
+    <div id="reader-workspace" class="reader-workspace">
+      <section id="session-notes" class="session-notes" aria-labelledby="session-notes-heading" hidden>
+        <header class="notes-header">
+          <h2 id="session-notes-heading" tabindex="-1">Session Notes</h2>
+          <button type="button" id="close-session-notes" aria-label="Close Session Notes">Close</button>
+        </header>
+        <p id="notes-status" class="muted notes-status" role="status"></p>
+
+        <form id="notes-unlock" class="notes-form" hidden>
+          <p class="muted">Use the same access key on each device to open your notes.</p>
+          <label>Notes access key
+            <input name="key" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="primary" type="submit">Unlock notes</button>
+        </form>
+
+        <section id="notes-archive" class="notes-view" aria-label="Session archive" hidden>
+          <div class="notes-toolbar">
+            <button type="button" id="notes-new-session" class="primary">Start a session</button>
+            <button type="button" id="notes-refresh">Refresh</button>
+          </div>
+          <div class="notes-filters">
+            <label class="notes-search">Search sessions
+              <input id="notes-query" type="search" placeholder="Scripture, title, teacher or note">
+            </label>
+            <label>Session type
+              <select id="notes-filter-type"><option value="">All session types</option></select>
+            </label>
+            <div class="notes-field-row">
+              <label>From<input id="notes-from" type="date"></label>
+              <label>Through<input id="notes-through" type="date"></label>
+            </div>
+          </div>
+          <ol id="notes-session-list" class="notes-list"></ol>
+          <p id="notes-archive-empty" class="muted" hidden></p>
+        </section>
+
+        <form id="notes-session-form" class="notes-form" hidden>
+          <h3 id="notes-session-form-heading"></h3>
+          <div class="notes-field-row notes-session-fields">
+            <label>Session type
+              <select name="type" required>
+                <option value="sunday-am-class">Sunday AM Bible Class</option>
+                <option value="sunday-am-sermon">Sunday AM Sermon</option>
+                <option value="sunday-pm-class">Sunday PM Bible Class</option>
+                <option value="wednesday-pm-class">Wed PM Bible Class</option>
+              </select>
+            </label>
+            <label>Date<input name="date" type="date" required></label>
+          </div>
+          <label>Title <span class="muted">(optional)</span><input name="title" maxlength="120"></label>
+          <label>Teacher or speaker <span class="muted">(optional)</span><input name="teacher" maxlength="120"></label>
+          <div class="notes-toolbar">
+            <button type="submit" class="primary" id="notes-save-session">Start session</button>
+            <button type="button" id="notes-cancel-session">Cancel</button>
+          </div>
+        </form>
+
+        <section id="notes-session" class="notes-view" aria-labelledby="notes-session-title" hidden>
+          <div class="notes-toolbar notes-session-nav">
+            <button type="button" id="notes-back">‹ All sessions</button>
+            <button type="button" id="notes-edit-session">Edit details</button>
+          </div>
+          <div class="notes-session-heading">
+            <p id="notes-session-meta" class="muted"></p>
+            <h3 id="notes-session-title" tabindex="-1"></h3>
+            <p id="notes-session-teacher" class="muted" hidden></p>
+          </div>
+
+          <form id="notes-entry-form" class="notes-form notes-composer">
+            <div class="notes-toolbar notes-composer-header">
+              <h4 id="notes-entry-heading">New entry</h4>
+              <span id="notes-save-status" class="muted" role="status"></span>
+            </div>
+            <fieldset class="notes-sources">
+              <legend class="notes-sr-only">Written by</legend>
+              <label><input type="radio" name="source" value="teacher"><span>Teacher</span></label>
+              <label><input type="radio" name="source" value="personal" checked><span>My notes</span></label>
+            </fieldset>
+            <label>Scripture references
+              <input name="references" placeholder="Rom 8:1–4" maxlength="2000" autocomplete="off" spellcheck="false">
+            </label>
+            <label>Note<textarea name="text" rows="3" maxlength="8000" placeholder="Write a comment or thought"></textarea></label>
+            <div class="notes-toolbar notes-entry-actions">
+              <label class="notes-highlight-option"><input type="checkbox" name="highlight"> Highlight verses</label>
+              <button class="primary" type="submit" id="notes-next-entry">Save entry</button>
+            </div>
+            <div class="notes-toolbar" id="notes-save-recovery" hidden>
+              <button type="button" id="notes-copy-entry" hidden>Save as new entry</button>
+              <button type="button" id="notes-discard-edit">Discard changes</button>
+            </div>
+          </form>
+          <ol id="notes-entries" class="notes-list" aria-label="Session entries"></ol>
+          <p id="notes-entries-empty" class="muted">Entries appear here as you capture them.</p>
+        </section>
+      </section>
+
+      <div id="reader-split" class="reader-split">
+        <div id="reader-split-grip" class="reader-split-grip" role="separator" tabindex="0" aria-orientation="vertical"
+             aria-label="Resize Scripture and Session Notes" aria-controls="scripture-reader-pane"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></div>
+        <button type="button" class="reader-split-arrow" id="collapse-reader-pane" aria-label="Collapse Scripture"
+                aria-controls="scripture-reader-pane" aria-expanded="true">‹</button>
+        <button type="button" class="reader-split-arrow" id="collapse-notes-pane" aria-label="Collapse Session Notes"
+                aria-controls="session-notes" aria-expanded="true">›</button>
+      </div>
+
+      <section id="scripture-reader-pane" class="reader" aria-labelledby="passages-heading">
+        <h2 id="passages-heading" class="sr-only" tabindex="-1">Passages</h2>
+        <div class="reader-heading">
+          <span id="reader-translations" class="reader-translations"></span>
+          <p id="status" role="status"></p>
+          <a id="edit-references" href="#references" hidden>Edit</a>
+          <button type="button" id="clear-passages" hidden>Clear passages</button>
+        </div>
+        <p id="interlinear-status" class="muted" role="status"></p>
+        <div id="results"><p class="empty" data-start-screen>Look up a reference to start reading.</p></div>
+        <nav id="search-pages" aria-label="Search result pages" hidden>
+          <button type="button" id="search-previous">Previous</button>
+          <button type="button" id="search-next">Next</button>
+        </nav>
+      </section>
+    </div>
+
+    <template id="cross-reference-panel">
+      <section class="cross-reference-panel" id="verse-cross-references" aria-labelledby="cross-reference-heading">
+        <header class="cross-reference-header">
+          <h4 id="cross-reference-heading"></h4>
+          <p class="muted" data-cross-reference-summary hidden></p>
+        </header>
+        <div class="cross-reference-content">
+          <section aria-labelledby="cross-reference-list-heading">
+            <h5 id="cross-reference-list-heading" tabindex="-1">Related passages</h5>
+            <p class="muted" data-cross-reference-translation></p>
+            <p class="muted" role="status" data-cross-reference-status></p>
+            <ul class="cross-reference-list"></ul>
+            <button type="button" data-cross-reference-more hidden>Show more</button>
+            <button type="button" data-cross-reference-retry hidden>Retry</button>
+            <p class="muted" role="status" data-cross-reference-navigation></p>
+          </section>
+          <section class="cross-reference-chart" aria-labelledby="cross-reference-chart-heading" hidden>
+            <div class="cross-reference-chart-header">
+              <h5 id="cross-reference-chart-heading">Connections by book</h5>
+              <button type="button" data-cross-reference-book="" aria-pressed="true">All books</button>
+            </div>
+            <section class="cross-reference-group" aria-label="Old Testament" data-cross-reference-ot hidden>
+              <h6>Old Testament</h6>
+            </section>
+            <section class="cross-reference-group" aria-label="New Testament" data-cross-reference-nt hidden>
+              <h6>New Testament</h6>
+            </section>
+          </section>
+        </div>
+      </section>
+    </template>
+
+    <dialog id="word-dialog" aria-labelledby="word-heading">
+      <form method="dialog" class="dialog-header">
+        <h2 id="word-heading">Word details</h2>
+        <button autofocus>Close</button>
+      </form>
+      <p id="word-form" class="original"></p>
+      <p id="word-context" class="muted"></p>
+      <p id="word-status" class="muted" role="status"></p>
+      <div id="word-details"></div>
+    </dialog>
+
+    <dialog id="word-occurrences" aria-labelledby="word-occurrences-heading">
+      <form method="dialog" class="dialog-header">
+        <h2 id="word-occurrences-heading">Occurrences by book</h2>
+        <button autofocus>Close</button>
+      </form>
+      <p id="word-occurrences-context"></p>
+      <p id="word-occurrences-status" class="muted" role="status"></p>
+      <div id="word-occurrences-table" class="word-breakdown"></div>
+    </dialog>
+
+    <dialog id="occurrence-results" aria-labelledby="occurrence-results-heading">
+      <div class="dialog-header">
+        <h2 id="occurrence-results-heading">Matching verses</h2>
+        <div class="dialog-actions">
+          <button type="button" id="occurrence-results-main">Open in main window</button>
+          <form method="dialog"><button>Close</button></form>
+        </div>
+      </div>
+      <p id="occurrence-results-context"></p>
+      <p id="occurrence-results-status" class="muted" role="status"></p>
+      <ul id="occurrence-results-list" class="search-matches"></ul>
+      <nav class="occurrence-pages" aria-label="Matching verse pages" hidden>
+        <button type="button" data-occurrence-page="-1">Previous</button>
+        <button type="button" data-occurrence-page="1">Next</button>
+      </nav>
+    </dialog>
+
+    <dialog id="history-dialog" aria-labelledby="history-heading">
+      <form method="dialog" class="dialog-header">
+        <h2 id="history-heading">History</h2>
+        <button autofocus>Close</button>
+      </form>
+      <div class="popup-actions">
+        <button type="button" id="clear-selected" disabled>Clear selected cache</button>
+        <button type="button" id="clear-all" disabled>Clear all cache</button>
+      </div>
+      <p id="history-status" role="status"></p>
+      <ul id="history-list"></ul>
+      <nav class="history-pages" aria-label="History pages" hidden>
+        <button type="button" data-page-step="-1">Newer</button>
+        <button type="button" data-page-step="1">Older</button>
+      </nav>
+      <section class="bookmarks" aria-labelledby="bookmarks-heading">
+        <h3 id="bookmarks-heading">Bookmarks</h3>
+        <p id="bookmark-status" class="muted" role="status"></p>
+        <ul id="bookmark-list" class="bookmark-list"></ul>
+      </section>
+      <section class="bookmarks" aria-labelledby="notes-heading">
+        <h3 id="notes-heading">Notes</h3>
+        <p id="note-status" class="muted" role="status"></p>
+        <ul id="note-list" class="bookmark-list"></ul>
+      </section>
+    </dialog>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-heading">
+      <form method="dialog" class="dialog-header">
+        <h2 id="settings-heading">Settings</h2>
+        <button autofocus>Close</button>
+      </form>
+      <fieldset id="translation-settings" class="translation-settings">
+        <legend>English translations</legend>
+        <p class="muted">Check one or more. The first checked translation is primary: search, cross-reference excerpts, and differences use it. Add <code>@KJV</code> after a reference to choose translations for that passage.</p>
+        <ol class="translation-list" data-translation-list="settings"></ol>
+        <p id="translation-status" class="sr-only" role="status"></p>
+      </fieldset>
+      <div id="preferences">
+        <label class="history-preference"><input type="checkbox" id="highlight-differences" name="highlightDifferences"> Highlight words that differ from the primary translation</label>
+        <div class="setting theme-setting">
+          <span id="theme-label">Theme</span>
+          <div class="choice-options" role="radiogroup" aria-labelledby="theme-label">
+            <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          </div>
+        </div>
+        <div class="setting">
+          <label for="verse-spacing">Space between verses</label>
+          <div class="size-control">
+            <input type="range" id="verse-spacing" name="verseSpacing" min="0" max="32" value="16">
+            <output for="verse-spacing" id="spacing-value">16 px</output>
+          </div>
+        </div>
+        <div class="setting">
+          <label for="verse-size">Passage font size</label>
+          <div class="size-control">
+            <input type="range" id="verse-size" name="verseSize" min="10" max="48" value="12">
+            <output for="verse-size" id="size-value">12 px</output>
+          </div>
+        </div>
+        <div class="setting">
+          <label for="english-font">English font</label>
+          <select id="english-font" name="englishFont">
+            <option value="system-ui, sans-serif">System sans-serif</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Times New Roman, serif">Times New Roman</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label for="hebrew-font">Hebrew font</label>
+          <select id="hebrew-font" name="hebrewFont">
+            <option value="serif">System serif</option>
+            <option value="SBL Hebrew, serif">SBL Hebrew</option>
+            <option value="Ezra SIL, serif">Ezra SIL</option>
+            <option value="Arial, sans-serif">Arial</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label for="greek-font">Greek font</label>
+          <select id="greek-font" name="greekFont">
+            <option value="serif">System serif</option>
+            <option value="SBL Greek, serif">SBL Greek</option>
+            <option value="Gentium Plus, serif">Gentium Plus</option>
+            <option value="Georgia, serif">Georgia</option>
+          </select>
+        </div>
+        <div class="font-preview" aria-label="Font preview">
+          <div class="preview-verse">
+            <p class="english">In the beginning</p>
+            <p class="original" lang="he" dir="rtl">בְּרֵאשִׁית</p>
+          </div>
+          <div class="preview-verse">
+            <p class="english">The light shines</p>
+            <p class="original" lang="grc">τὸ φῶς φαίνει</p>
+          </div>
+        </div>
+        <p class="muted">Fonts use your device’s installed typefaces.</p>
+        <div class="setting">
+          <label for="picker-bubble-size">Navigator bubble size</label>
+          <div class="size-control">
+            <input type="range" id="picker-bubble-size" name="pickerBubbleSize" min="80" max="150" step="10" value="100">
+            <output for="picker-bubble-size" id="picker-bubble-value">100%</output>
+          </div>
+        </div>
+        <div class="setting theme-setting">
+          <span id="selection-mode-label">Picker selection</span>
+          <div class="choice-options" role="radiogroup" aria-labelledby="selection-mode-label">
+            <label><input type="radio" name="selectionMode" value="prepend" checked><span>Prepend</span></label>
+            <label><input type="radio" name="selectionMode" value="append"><span>Append</span></label>
+            <label><input type="radio" name="selectionMode" value="replace"><span>Replace</span></label>
+          </div>
+        </div>
+        <label class="history-preference"><input type="checkbox" id="sermon-mode" name="sermonMode"> Sermon mode: add each lookup above the earlier passages and clear the field for the next reference</label>
+        <label class="history-preference"><input type="checkbox" id="copy-without-numbers" name="copyWithoutNumbers"> Leave verse numbers out of copied passages</label>
+        <label class="history-preference"><input type="checkbox" id="copy-original" name="copyOriginal"> Include Hebrew and Greek in copied passages</label>
+        <label class="history-preference"><input type="checkbox" id="history-on-start" name="historyOnStart"> Open History on startup</label>
+        <p id="settings-status" role="status"></p>
+      </div>
+      <details class="manage-history">
+        <summary>Manage history</summary>
+        <div class="undo-row">
+          <p id="manage-status" role="status"></p>
+          <button type="button" id="undo-delete" hidden>Undo</button>
+          <button type="button" id="clear-history" disabled>Clear history</button>
+        </div>
+        <ul id="manage-list"></ul>
+        <nav class="history-pages" aria-label="Manage history pages" hidden>
+          <button type="button" data-page-step="-1">Newer</button>
+          <button type="button" data-page-step="1">Older</button>
+        </nav>
+      </details>
+      <details class="manage-history" id="offline-reading">
+        <summary>Offline reading</summary>
+        <p class="muted">Chapters you read are saved on this device, so they open without a connection. Search, word details, cross-references and Session Notes still need one.</p>
+        <p id="offline-usage" class="muted"></p>
+        <div class="offline-download">
+          <label for="offline-book">Save for offline</label>
+          <select id="offline-book">
+            <option value="all">Whole Bible (about 35 MB)</option>
+          </select>
+          <button type="button" id="offline-download">Download</button>
+          <button type="button" id="offline-cancel" hidden>Cancel</button>
+        </div>
+        <div class="undo-row">
+          <p id="offline-status" role="status"></p>
+          <button type="button" id="offline-clear">Clear saved chapters</button>
+        </div>
+      </details>
+      <details class="manage-history">
+        <summary>Reading plan</summary>
+        <p class="muted">Today’s reading shows when the reader is empty. Changing or stopping a plan clears its progress.</p>
+        <div class="reading-plan-settings">
+          <label for="reading-plan">Plan</label>
+          <select id="reading-plan"><option value="">None</option></select>
+          <label for="reading-plan-start">Start</label>
+          <input type="date" id="reading-plan-start">
+          <button type="button" id="reading-plan-save">Save plan</button>
+        </div>
+        <p id="reading-plan-status" role="status"></p>
+      </details>
+      <details class="manage-history">
+        <summary>Highlights, bookmarks and notes</summary>
+        <p class="muted">Clearing history or cached passages keeps these. While the Session Notes access key is entered in this tab, they sync with the other devices that use it.</p>
+        <p id="annotation-sync" class="muted" role="status"></p>
+        <div class="undo-row">
+          <p id="annotation-status" role="status"></p>
+          <button type="button" id="clear-annotations" disabled>Clear highlights, bookmarks and notes</button>
+        </div>
+      </details>
+      <details class="settings-credits">
+        <summary>Credits</summary>
+        <ul id="translation-credits" class="translation-credits"></ul>
+        <p>Cross-reference data adapted from
+          <a href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a>
+          under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        </p>
+      </details>
+    </dialog>
+  </main>
+  <div id="chapter-wheel" class="chapter-wheel" hidden aria-hidden="true"></div>
+  <div id="verse-menu" class="translation-popover verse-menu" popover role="group" aria-labelledby="verse-menu-title">
+    <p id="verse-menu-title" class="translation-popover-title"></p>
+    <div class="highlight-choices" role="group" aria-label="Highlight color">
+      <button type="button" data-highlight-color="yellow" aria-label="Yellow"></button>
+      <button type="button" data-highlight-color="green" aria-label="Green"></button>
+      <button type="button" data-highlight-color="blue" aria-label="Blue"></button>
+      <button type="button" data-highlight-color="pink" aria-label="Pink"></button>
+      <button type="button" data-highlight-color="" class="highlight-none">None</button>
+    </div>
+    <label class="verse-range-field">Highlight through <select id="verse-range-end"></select></label>
+    <label class="verse-note-field">Note
+      <textarea id="verse-note" rows="3" maxlength="500" placeholder="A private note on this verse"></textarea>
+    </label>
+    <p class="muted verse-note-hint">Saved when this menu closes. Clear the text to delete the note.</p>
+    <div class="dialog-actions">
+      <button type="button" id="bookmark-toggle" aria-pressed="false">Bookmark</button>
+      <button type="button" data-close-verse-menu>Done</button>
+    </div>
+  </div>
+</body>
+</html>

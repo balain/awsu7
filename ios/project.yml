@@ -1,0 +1,54 @@
+name: ScriptureReader
+options:
+  bundleIdPrefix: org.scripturereader
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: Q9S4QBZ737
+targets:
+  ScriptureReader:
+    type: application
+    platform: iOS
+    sources:
+      - path: ScriptureReader/Sources
+      - path: ScriptureReader/Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.scripturereader.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Scripture Reader
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Scripture Reader connects to your Scripture Reader server on the local network.
+        INFOPLIST_FILE: ScriptureReader/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        CODE_SIGN_STYLE: Automatic
+  ScriptureReaderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ScriptureReaderTests
+      # Parser examples shared with the web app's tests.
+      - path: ../reference-cases.json
+        buildPhase: resources
+    dependencies:
+      - target: ScriptureReader
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ScriptureReader:
+    build:
+      targets:
+        ScriptureReader: all
+        ScriptureReaderTests: [test]
+    test:
+      targets:
+        - ScriptureReaderTests

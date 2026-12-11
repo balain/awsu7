@@ -1,0 +1,28 @@
+[
+  {
+    "id": "NASB",
+    "name": "New American Standard Bible",
+    "edition": "1995",
+    "url": "https://www.lockman.org/new-american-standard-bible-nasb/",
+    "credit": "New American Standard Bible® (NASB), Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. Used by permission."
+  },
+  {
+    "id": "KJV",
+    "name": "King James Version",
+    "url": "https://en.wikipedia.org/wiki/King_James_Version",
+    "credit": "King James Version. Public domain."
+  },
+  {
+    "id": "ASV",
+    "name": "American Standard Version",
+    "edition": "1901",
+    "url": "https://en.wikipedia.org/wiki/American_Standard_Version",
+    "credit": "American Standard Version (1901). Public domain."
+  },
+  {
+    "id": "LEB",
+    "name": "Lexham English Bible",
+    "url": "https://lexhampress.com/LEB-License",
+    "credit": "Scripture quotations marked (LEB) are from the Lexham English Bible. Copyright 2012 Logos Bible Software. Lexham is a registered trademark of Logos Bible Software."
+  }
+]
