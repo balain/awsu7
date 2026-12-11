@@ -1,0 +1,60 @@
+# Contributing to Scripture Reader
+
+Thanks for helping. This guide covers setting up, the project's conventions, and what a good pull request looks like.
+
+## Getting set up
+
+1. Install Node.js 22.13 or later. There is nothing to `npm install`.
+2. Get a copy of the Bible database and put it at `data/bcv.db`, or point `BIBLE_DB_PATH` at it. The repository doesn't include it because it holds licensed texts. You need it to run the server, but not to run the tests.
+3. Start the server with `node server.js` and open <http://127.0.0.1:3000>.
+
+If your checkout is on a network share (SMB, NFS), timings are much slower than on a local disk because of file locking. Benchmark against a copy of the database on a local disk.
+
+## Ground rules
+
+- **No dependencies, no build step.** The web client is plain HTML, CSS and JavaScript, loaded as-is by the browser. The server uses only Node's standard library, including `node:sqlite`. Open an issue before proposing a package or a bundler.
+- **The Bible database is read-only.** The server opens it read-only with exclusive locking. Nothing may write it at runtime. Derived data, such as the cross-language index, goes in a separate sidecar file built offline.
+- **Specs come first.** `docs/app-spec.md` and the other files in `docs/` describe how the app behaves. When you change behavior, an HTTP response or the SQLite contract, update the spec in the same pull request.
+- **Keep the web and iOS clients in step.** `reference-cases.json` is shared by the JavaScript tests and the iOS `ReferenceParserTests`. A parser change has to pass both. If you change a feature that the iOS app mirrors, note it in the pull request even if you don't update the Swift code. The mapping is in [`ios/README.md`](ios/README.md#mapping-to-the-web-app).
+- **Respect text licenses.** Don't commit Scripture text, lexicon data or databases. Code and documentation only.
+
+## Making a change
+
+1. Create a branch from `main`.
+2. Make the change. Keep logic that can be tested in pure modules (as `reading-plans.js` and `reference-parser.js` do) and DOM code in the view modules.
+3. Add or update tests next to the module, in `<module>.test.js`. Tests use `node:test` and `node:assert`, and they must not need `data/bcv.db`. Build a small in-memory SQLite database in the test when you need one.
+4. Run `npm test` and make sure everything passes.
+5. Try the change in a browser. Use the [acceptance checks](docs/app-spec.md#acceptance-checks) that touch your area, and check a phone-width window as well as a desktop one.
+6. For iOS changes, run `xcodegen generate` in `ios/` and run the tests as described in [`ios/README.md`](ios/README.md).
+
+### Code style
+
+- Follow the style of the surrounding code: CommonJS on the server, two-space indentation, single quotes, semicolons.
+- Prefer small, named functions over comments that explain what code does. Write a comment when the reason for something isn't obvious, such as the SQLite locking note in `server.js`.
+- User-facing text should be short and plain. Error messages say what went wrong and what to do, such as "Enter a book and chapter first."
+- Keep the page accessible. Controls need labels, dialogs return focus to what opened them, and everything works from the keyboard.
+
+### Performance
+
+The production target is a small VPS with 1 GB of RAM. Avoid loading whole tables into memory, use prepared statements, and measure query changes against a local copy of the database. If a change affects request latency, include before and after numbers in the pull request.
+
+### Caching
+
+API responses and static files use ETags, and the browser keeps an offline cache. If you change the shape of a cached response, make sure stale cached copies are ignored or migrated. See [Compression and caching](docs/app-spec.md#compression-and-caching).
+
+## Pull requests
+
+- Keep each pull request to one change. Split unrelated fixes out.
+- Write a title that says what changes for the reader or operator, for example "Show LXX lines for Psalms with split verses".
+- In the description, say what was wrong or missing, then briefly how you fixed it and how you tested it. Add screenshots for visible changes.
+- Make sure `npm test` passes and the docs are updated.
+
+## Reporting bugs and asking for features
+
+Open a GitHub issue. For a bug, include the exact reference or search you entered, what you expected, what happened, and your browser or device. For a feature, describe the problem you want solved before the solution.
+
+Please don't report security problems, such as a way around the Session Notes key, in a public issue. Contact the maintainer privately through GitHub first.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the project's [MIT License](LICENSE).

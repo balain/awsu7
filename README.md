@@ -1,0 +1,110 @@
+# Scripture Reader
+
+Scripture Reader is a fast Bible lookup tool for sermons, Bible study and personal reading. Type one or more references, such as `John 3; Gen 1:1–3; Rom 8:1, 28`, and read the English text with the Hebrew, Septuagint (LXX) or Greek New Testament text beneath each verse.
+
+It runs as a web app (installable as a PWA, with offline reading) served by a single Node.js process, plus a native SwiftUI client for iPhone and iPad in [`ios/`](ios/README.md).
+
+## Features
+
+- **Reference lookup.** Flexible parsing of book names, abbreviations, ranges, verse lists, cross-chapter ranges and shorthand (`:18–21`, `v20`, `ch 4`) relative to the last reference.
+- **Several English translations.** NASB 1995, KJV, ASV and LEB, each on its own line under the verse, with optional highlighting of the differences. Tag a reference with `@KJV` to choose translations for one passage.
+- **Original languages.** Hebrew and LXX lines for the Old Testament, Greek for the New, plus an interlinear view.
+- **Word details.** Select an original-language word for its lemma, Strong's number, morphology, definitions and occurrences across the Bible.
+- **Text search.** Whole-word and phrase search in the primary translation, filterable by book.
+- **Cross-language search.** Combine Hebrew, Greek and English clauses, such as `LXX:@G2316 AND NAS95:God`.
+- **Cross-references.** A per-verse list and chart built from the OpenBible.info dataset.
+- **Reading aids.** Highlights, bookmarks, verse notes, reading plans, history, a passage picker, themes and font settings.
+- **Sermon mode and Session Notes.** Stack passages as a sermon goes on, and capture session notes that sync across devices.
+- **Offline reading.** A service worker and IndexedDB cache reopen saved passages without the server.
+
+## Requirements
+
+- **Node.js 22.13 or later**, for the built-in `node:sqlite` module. There are no npm dependencies and no build step.
+- **The Bible database, `data/bcv.db`** (about 359 MiB). It is not in this repository because it holds licensed texts. Provision it separately. The expected schema is in the [SQLite contract](docs/app-spec.md#sqlite-contract).
+
+## Quick start
+
+```sh
+git clone https://github.com/balain/awsu7.git
+cd awsu7
+mkdir -p data && cp /path/to/bcv.db data/bcv.db
+node build-cross-index.js   # optional: enables Cross-language search
+node server.js
+```
+
+Open <http://127.0.0.1:3000> and look up `John 3:16`.
+
+The server listens on the loopback interface only. For remote access, put it behind a reverse proxy that terminates HTTPS.
+
+## Configuration
+
+All settings are environment variables.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | Listening port |
+| `BIBLE_DB_PATH` | `data/bcv.db` | Read-only Bible database |
+| `CROSS_SEARCH_DB_PATH` | `<BIBLE_DB_PATH>.cross-search` | Cross-language search index, built by `build-cross-index.js` |
+| `NAS95_ALIGNMENT_PATH` | unset | Optional reviewed NAS95 interlinear alignments |
+| `SESSION_NOTES_KEY` | unset | Enables Session Notes and annotation sync. Use at least 32 characters, for example `openssl rand -hex 24`. |
+| `SESSION_NOTES_DB_PATH` | `data/session-notes.sqlite` | Writable Session Notes database |
+| `TRUST_PROXY` | unset | Set to `1` behind a reverse proxy that appends the client address to `X-Forwarded-For` |
+
+Nothing may write the Bible database while the server runs. To replace it, stop the server, swap the file, rebuild the cross-language index and restart. Restart the server after changing app files too, because it loads static assets at startup.
+
+## Operations
+
+- **Health check.** Request `/` and `/api/chapters/1/1`.
+- **Back up Session Notes** while the server runs: `mkdir -p backups && node scripts/backup-session-notes.js backups/notes.sqlite`. It refuses to overwrite an existing file.
+- **NAS95 interlinear alignments.** `scripts/build-nas95-alignments.js` checks fingerprints and imports reviewed groups. `scripts/project-nas95-candidates.py` drafts candidates for review. See the [interlinear specification](docs/interlinear-spec.md).
+
+The full runbook, including deployment on a small VPS, is in [Running and operating the app](docs/app-spec.md#running-and-operating-the-app).
+
+## Tests
+
+```sh
+npm test
+```
+
+The tests use Node's built-in test runner and need neither the database nor any npm packages. For the iOS tests, see [`ios/README.md`](ios/README.md).
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `index.html`, `app.js`, `styles.css` | Web client shell, main module and styles |
+| `*.js` beside them | Browser modules (parser, picker, history, interlinear, annotations and more) and server modules (search, cross-references, word details, HTTP caching) |
+| `*.test.js` | Tests, one per module |
+| `server.js` | HTTP server and API |
+| `build-cross-index.js` | Builds the cross-language search index |
+| `scripts/` | Maintenance scripts |
+| `docs/` | Specifications and design notes |
+| `ios/` | SwiftUI client |
+
+A per-file breakdown is in [Architecture and data](docs/app-spec.md#architecture-and-data).
+
+## Documentation
+
+- [App specification](docs/app-spec.md): behavior, architecture, HTTP API and acceptance checks
+- [Cross-references](docs/cross-references.md)
+- [Cross-language search](docs/cross-language-search-spec.md)
+- [Interlinear](docs/interlinear-spec.md)
+- [Text search plan](docs/text-search-plan.md)
+- [Token corpus format](<docs/Token Corpus Format — Specification.md>)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).
+
+The MIT License does not cover the Bible texts or other data that the app serves. Those keep their own terms:
+
+- New American Standard Bible® (NASB), Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. Used by permission.
+- Lexham English Bible, Copyright 2012 Logos Bible Software.
+- American Standard Version (1901) is in the public domain. The King James Version is in the public domain outside the United Kingdom; in the UK, Crown rights apply.
+- Cross-references are from [OpenBible.info](https://www.openbible.info/labs/cross-references/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Credits for each translation are in [`translations.json`](translations.json), and the app shows dictionary and data credits under **Settings → Credits**. If you provision your own database, make sure you have the rights to the texts you load.
